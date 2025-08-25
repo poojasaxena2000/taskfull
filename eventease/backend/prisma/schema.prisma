@@ -1,0 +1,48 @@
+
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  password  String
+  role      Role     @default(EVENT_OWNER)
+  events    Event[]  @relation("UserEvents")
+  createdAt DateTime @default(now())
+}
+
+model Event {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  title       String
+  description String
+  date        DateTime
+  location    String
+  extraFields Json?
+  createdBy   String     @db.ObjectId
+  creator     User       @relation(fields: [createdBy], references: [id])
+  attendees   Attendee[]
+  createdAt   DateTime   @default(now())
+}
+
+model Attendee {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String
+  eventId   String   @db.ObjectId
+  event     Event    @relation(fields: [eventId], references: [id]) 
+  createdAt DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  EVENT_OWNER
+}
